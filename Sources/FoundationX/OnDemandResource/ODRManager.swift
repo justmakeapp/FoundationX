@@ -24,7 +24,7 @@ import os
 
         public init() {}
 
-        public func loadOnDemandResources(tags: Set<String>) async throws {
+        public nonisolated(nonsending) func loadOnDemandResources(tags: Set<String>) async throws {
             let resourceRequest = NSBundleResourceRequest(tags: tags)
             currentRequest = resourceRequest
 
