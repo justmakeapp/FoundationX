@@ -32,6 +32,20 @@ struct NetworkUnavailableErrorTests {
         #expect(error.isURLNetworkUnavailable)
     }
 
+    @Test("An offline URL error among NSMultipleUnderlyingErrorsKey counts")
+    func multipleUnderlyingURLErrorCounts() {
+        let underlying: [any Error] = [URLError(.badServerResponse), URLError(.timedOut)]
+        let error = NSError(domain: "wrapper", code: 1, userInfo: [NSMultipleUnderlyingErrorsKey: underlying])
+        #expect(error.isURLNetworkUnavailable)
+    }
+
+    @Test("NSMultipleUnderlyingErrorsKey with no offline URL error doesn't count")
+    func multipleUnderlyingOtherErrorsDoNotCount() {
+        let underlying: [any Error] = [URLError(.badServerResponse), URLError(.cancelled)]
+        let error = NSError(domain: "wrapper", code: 1, userInfo: [NSMultipleUnderlyingErrorsKey: underlying])
+        #expect(!error.isURLNetworkUnavailable)
+    }
+
     /// The shape of Sentry MAKE-FLASHCARD-IOS-43Z, 441 and 442: Moya's `.underlying` around Alamofire's
     /// `.sessionTaskFailed` around the `URLError`. Alamofire's error doesn't bridge its underlying error to `NSError`.
     @Test("A timeout inside Alamofire's error inside Moya's counts", arguments: [

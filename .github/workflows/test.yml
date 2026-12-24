@@ -27,3 +27,6 @@ jobs:
         run: swift --version
       - name: Test
         run: swift test
+      # swift test compiles for macOS only; this checks the iOS 17 floor, the platform the apps ship on.
+      - name: Build for iOS
+        run: xcodebuild build -scheme FoundationX -destination 'generic/platform=iOS' -quiet
