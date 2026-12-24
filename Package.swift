@@ -20,6 +20,10 @@ let package = Package(
         .target(
             name: "FoundationX"
         ),
+        .testTarget(
+            name: "FoundationXTests",
+            dependencies: ["FoundationX"]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )
