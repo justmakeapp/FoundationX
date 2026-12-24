@@ -46,22 +46,27 @@ private let offlineURLErrorCodes: Set<Int> = [
 
 private func errorTreeContains(_ value: Any, depth: Int, where predicate: (any Error) -> Bool) -> Bool {
     var next: [Any] = []
+    var reflected = value
     if let error = value as? any Error {
         if predicate(error) {
             return true
         }
         let userInfo = (error as NSError).userInfo
-        next += (userInfo[NSMultipleUnderlyingErrorsKey] as? [Any]) ?? []
+        if #available(iOS 14.5, macOS 11.3, *) {
+            next += (userInfo[NSMultipleUnderlyingErrorsKey] as? [Any]) ?? []
+        }
         if let underlying = userInfo[NSUnderlyingErrorKey] {
             next.append(underlying)
         }
+        // The cast unboxes a Swift error that was bridged to `NSError`, so its enum payload can be reflected.
+        reflected = error
     }
     guard depth < maxUnwrapDepth else {
         return false
     }
     // Only enum payloads, the tuples holding them, and optionals: never a struct, class or collection, which could
     // hold anything and be large.
-    let mirror = Mirror(reflecting: value)
+    let mirror = Mirror(reflecting: reflected)
     switch mirror.displayStyle {
     case .enum, .tuple, .optional:
         next += mirror.children.map(\.value)

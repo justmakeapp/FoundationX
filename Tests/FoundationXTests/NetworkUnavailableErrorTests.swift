@@ -42,6 +42,14 @@ struct NetworkUnavailableErrorTests {
         #expect(error.isURLNetworkUnavailable)
     }
 
+    @Test("A timeout inside Alamofire's error counts after bridging to NSError")
+    func bridgedAlamofireURLErrorCounts() {
+        let bridged = AlamofireShapedError.sessionTaskFailed(error: URLError(.timedOut)) as NSError
+        #expect(bridged.isURLNetworkUnavailable)
+        #expect((MoyaShapedError.underlying(bridged, nil) as NSError).isURLNetworkUnavailable)
+        #expect(NSError(domain: "wrapper", code: 1, userInfo: [NSUnderlyingErrorKey: bridged]).isURLNetworkUnavailable)
+    }
+
     @Test("A server error inside Alamofire's error inside Moya's doesn't count")
     func moyaAlamofireServerErrorDoesNotCount() {
         let error = MoyaShapedError.underlying(
