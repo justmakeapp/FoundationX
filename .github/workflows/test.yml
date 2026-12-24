@@ -1,0 +1,29 @@
+# Runs the package's tests on every pull request and on pushes to main.
+# Created by Claude on 25/12/2026.
+# GitHub-hosted macOS runner: free for this public repo. No secrets.
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Swift version
+        run: swift --version
+      - name: Test
+        run: swift test

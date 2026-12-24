@@ -52,9 +52,7 @@ private func errorTreeContains(_ value: Any, depth: Int, where predicate: (any E
             return true
         }
         let userInfo = (error as NSError).userInfo
-        if #available(iOS 14.5, macOS 11.3, *) {
-            next += (userInfo[NSMultipleUnderlyingErrorsKey] as? [Any]) ?? []
-        }
+        next += (userInfo[NSMultipleUnderlyingErrorsKey] as? [Any]) ?? []
         if let underlying = userInfo[NSUnderlyingErrorKey] {
             next.append(underlying)
         }
